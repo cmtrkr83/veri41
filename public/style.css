@@ -2569,7 +2569,7 @@ html[data-theme="dark"] .ann-tag.diger { color: #f9a8d4; }
   }
 }
 
-/* Global Loader (Uiverse) - kitaplik animasyonu */
+/* Global Loader - sade, küçük dönen halka */
 .peg-loader-overlay {
   position: fixed;
   inset: 0;
@@ -2581,26 +2581,26 @@ html[data-theme="dark"] .ann-tag.diger { color: #f9a8d4; }
   pointer-events: none;
 }
 .peg-loader-overlay.show { display: flex; }
-.peg-loader-overlay .peg-loader-box {
+.simple-loader {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
 }
-.peg-loader {
-  width: 144px;
-  height: 144px;
-  overflow: visible;
+.simple-loader-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, var(--brand-ink) 22%, transparent);
+  border-top-color: var(--brand-ink);
+  animation: simple-loader-spin 0.7s linear infinite;
+  display: block;
 }
-.peg-loader-text {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  animation: loader-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-@keyframes loader-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+@keyframes simple-loader-spin {
+  to { transform: rotate(360deg); }
 }
