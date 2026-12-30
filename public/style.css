@@ -740,6 +740,122 @@ body.dashboard-body::before {
   font-size: 14px;
 }
 
+/* Okul şube bilgileri: sınıf bazlı eğitim türü seçimi */
+.shift-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 20px;
+}
+.shift-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.shift-group-title i {
+  color: var(--brand-ink);
+}
+.shift-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.shift-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.shift-grade {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 52px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.shift-grade small {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.shift-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.shift-option {
+  position: relative;
+  cursor: pointer;
+}
+.shift-option input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.shift-option span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.shift-option:hover span {
+  border-color: var(--text-2);
+}
+.shift-option input:focus-visible + span {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+.shift-option input[value="sabahci"]:checked + span {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  color: #b45309;
+}
+.shift-option input[value="oglenci"]:checked + span {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: #0ea5e9;
+  color: #0369a1;
+}
+.shift-option input[value="normal"]:checked + span {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #16a34a;
+  color: #15803d;
+}
+.shift-option input[value=""]:checked + span {
+  background: var(--btn-bg);
+  border-color: var(--border);
+  color: var(--muted);
+}
+html[data-theme="dark"] .shift-option input[value="sabahci"]:checked + span { color: #fbbf24; }
+html[data-theme="dark"] .shift-option input[value="oglenci"]:checked + span { color: #7dd3fc; }
+html[data-theme="dark"] .shift-option input[value="normal"]:checked + span { color: #86efac; }
+
 .link-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2275,6 +2391,19 @@ input[type="file"]::file-selector-button:hover {
   #quickLinksModules,
   #quickLinksOps {
     grid-template-columns: 1fr;
+  }
+
+  .shift-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .shift-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .shift-options {
+    margin-left: 0;
   }
 }
 

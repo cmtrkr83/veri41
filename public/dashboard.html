@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="/style.css?v=5" />
+  <link rel="stylesheet" href="/style.css?v=6" />
   <style>
     /* Toast bildirimleri (ekleme, mevcut stilleri ezmez) */
     #toastWrap { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, 90vw); }
@@ -2828,9 +2828,11 @@
       const schoolCode = p.schoolCode || (u.email.match(/^(\d+)@/) ? u.email.match(/^(\d+)@/)[1] : null);
       const name = p.schoolName || (schoolCode ? schoolCode + "@meb.k12.tr" : u.email);
       const dItem = (label, val) => val ? `<div><span style="color:var(--muted);">${label}:</span> ${escHtml(val)}</div>` : "";
+      const shiftText = gradeShiftSummary(p.gradeShifts);
       const detailItems = dItem("Müdür", p.principalName) + dItem("Okul Tel", p.schoolPhone)
         + dItem("Müdür Tel", p.principalPhone) + dItem("Öğrenci", p.studentCount)
         + dItem("Öğretmen", p.teacherCount) + dItem("Şube", p.classCount)
+        + (shiftText ? `<div style="grid-column:1/-1;"><span style="color:var(--muted);">Eğitim:</span> ${escHtml(shiftText)}</div>` : "")
         + `<div><span style="color:var(--muted);">Kayıt:</span> ${u.created ? new Date(u.created).toLocaleDateString("tr-TR") : "-"}</div>`
         + `<div><span style="color:var(--muted);">Son Giriş:</span> ${u.lastLogin ? new Date(u.lastLogin).toLocaleDateString("tr-TR") : "-"}</div>`;
       return `
@@ -3077,7 +3079,54 @@
       if (scroll) { try { listEl.scrollIntoView({ block: "start" }); } catch (_) {} }
     }
 
-    // ---- School Profile Form ----
+    // ---- School Profile Page ----
+
+    const SCHOOL_GRADE_GROUPS = [
+      { title: "Ortaokul", icon: "fa-school", grades: [5, 6, 7, 8] },
+      { title: "Lise", icon: "fa-graduation-cap", grades: [9, 10, 11, 12] },
+    ];
+    const GRADE_SHIFT_OPTIONS = [
+      { value: "sabahci", label: "Sabahçı", icon: "fa-sun" },
+      { value: "oglenci", label: "Öğlenci", icon: "fa-cloud-sun" },
+      { value: "normal", label: "Normal Eğitim", icon: "fa-clock" },
+    ];
+    const GRADE_SHIFT_LABELS = { sabahci: "Sabahçı", oglenci: "Öğlenci", normal: "Normal Eğitim" };
+
+    function gradeShiftSummary(shifts) {
+      if (!shifts || typeof shifts !== "object") return "";
+      return Object.keys(shifts)
+        .filter((g) => GRADE_SHIFT_LABELS[shifts[g]])
+        .sort((a, b) => Number(a) - Number(b))
+        .map((g) => g + ". Sınıf: " + GRADE_SHIFT_LABELS[shifts[g]])
+        .join(" • ");
+    }
+
+    function gradeShiftOptionsHtml(grade, current) {
+      return GRADE_SHIFT_OPTIONS.map((o) => `
+        <label class="shift-option">
+          <input type="radio" name="spGradeShift${grade}" value="${o.value}"${current === o.value ? " checked" : ""} />
+          <span><i class="fa-solid ${o.icon}"></i> ${o.label}</span>
+        </label>`).join("") + `
+        <label class="shift-option" title="Bu sınıf okulda yok veya belirtilmedi">
+          <input type="radio" name="spGradeShift${grade}" value=""${!current ? " checked" : ""} />
+          <span><i class="fa-solid fa-minus"></i> Yok</span>
+        </label>`;
+    }
+
+    function schoolShiftGroupsHtml(gradeShifts) {
+      const shifts = gradeShifts && typeof gradeShifts === "object" ? gradeShifts : {};
+      return SCHOOL_GRADE_GROUPS.map((group) => `
+        <div>
+          <div class="shift-group-title"><i class="fa-solid ${group.icon}"></i> ${group.title}</div>
+          <div class="shift-list">
+            ${group.grades.map((g) => `
+              <div class="shift-row">
+                <span class="shift-grade" aria-hidden="true">${g}<small>Sınıf</small></span>
+                <div class="shift-options" role="radiogroup" aria-label="${g}. sınıf eğitim türü">${gradeShiftOptionsHtml(g, shifts[g] || "")}</div>
+              </div>`).join("")}
+          </div>
+        </div>`).join("");
+    }
 
     function renderSchoolProfile() {
       const p = currentUser.profile || {};
@@ -3087,16 +3136,17 @@
           <h2>Okul Bilgilerim</h2>
           <p>Okulunuza ait bilgileri görüntüleyin ve güncelleyin.</p>
         </div>
-        <div class="report-card" style="max-width:760px;">
+        <div class="report-card">
+          <h4><i class="fa-solid fa-school"></i> Okul Genel Bilgileri</h4>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
-            <div class="form-group" style="grid-column:1/-1;">
+            <div class="form-group">
               <label>E-posta</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-envelope icon"></i>
                 <input type="text" class="form-control" value="${escHtml(currentUser.email)}" disabled style="opacity:0.6;" />
               </div>
             </div>
-            <div class="form-group" style="grid-column:1/-1;">
+            <div class="form-group">
               <label for="spSchoolName">Okul Adı</label>
               <input type="text" id="spSchoolName" class="form-control" style="padding-left:16px;" placeholder="Örn: Atatürk Lisesi" value="${escHtml(p.schoolName || '')}" />
             </div>
@@ -3137,7 +3187,12 @@
               <input type="number" id="spClassCount" class="form-control" style="padding-left:16px;" placeholder="0" value="${escHtml(p.classCount || '')}" />
             </div>
           </div>
-          <div id="spMessage" class="message"></div>
+        </div>
+        <div class="report-card" style="margin-top:20px;">
+          <h4><i class="fa-solid fa-clock-rotate-left"></i> Okul Şube Bilgileri</h4>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Her sınıf için eğitim türünü seçin: sabahçı, öğlenci veya normal eğitim. Okulda bulunmayan sınıflar için "Yok" seçeneğini işaretleyin.</p>
+          <div class="shift-groups">${schoolShiftGroupsHtml(p.gradeShifts)}</div>
+          <div id="spMessage" class="message" style="margin-top:16px;"></div>
           <div style="display:flex;justify-content:flex-end;margin-top:16px;">
             <button type="button" class="add-btn" id="spSaveBtn" onclick="saveSchoolProfile()">
               <span class="add-btn__text">Kaydet</span>
@@ -3149,6 +3204,10 @@
     }
 
     async function saveSchoolProfile() {
+      const gradeShifts = {};
+      document.querySelectorAll('#contentArea input[name^="spGradeShift"]:checked').forEach((el) => {
+        if (el.value) gradeShifts[el.name.replace("spGradeShift", "")] = el.value;
+      });
       const data = {
         schoolName: document.getElementById("spSchoolName").value.trim(),
         schoolCode: currentUser.email.split("@")[0],
@@ -3160,6 +3219,7 @@
         studentCount: document.getElementById("spStudentCount").value.trim(),
         teacherCount: document.getElementById("spTeacherCount").value.trim(),
         classCount: document.getElementById("spClassCount").value.trim(),
+        gradeShifts,
       };
       const msg = document.getElementById("spMessage");
       const btn = document.getElementById("spSaveBtn");
@@ -3180,7 +3240,8 @@
           body: JSON.stringify(data),
         });
         if (res.ok) {
-          currentUser.profile = data;
+          const saved = await res.json().catch(() => null);
+          currentUser.profile = saved || data;
           await refreshDashboardData();
           msg.textContent = "Okul bilgileri kaydedildi.";
           msg.className = "message success show";

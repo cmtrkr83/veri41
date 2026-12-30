@@ -827,6 +827,19 @@ app.get("/api/profile", (req, res) => {
   });
 });
 
+// Okul şube bilgileri: 5-12. sınıflar için eğitim türü (sabahçı/öğlenci/normal)
+const PROFILE_GRADES = ["5", "6", "7", "8", "9", "10", "11", "12"];
+const PROFILE_SHIFTS = new Set(["sabahci", "oglenci", "normal"]);
+function normalizeGradeShifts(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const grade of PROFILE_GRADES) {
+    const value = raw[grade];
+    if (typeof value === "string" && PROFILE_SHIFTS.has(value)) out[grade] = value;
+  }
+  return out;
+}
+
 app.put("/api/profile", (req, res) => {
   const decoded = authUser(req);
   if (!decoded) return res.status(401).json({ error: "Token gerekli." });
@@ -836,9 +849,12 @@ app.put("/api/profile", (req, res) => {
     return res.status(403).json({ error: "Kullanıcı bulunamadı." });
   }
 
-  const { schoolName, schoolCode, city, district, principalName, principalPhone, schoolPhone, studentCount, teacherCount, classCount } = req.body;
+  const { schoolName, schoolCode, city, district, principalName, principalPhone, schoolPhone, studentCount, teacherCount, classCount, gradeShifts } = req.body;
   const autoCode = decoded.email.split("@")[0];
   const prevProfile = users[decoded.email].profile || {};
+  const normalizedShifts = gradeShifts === undefined
+    ? normalizeGradeShifts(prevProfile.gradeShifts)
+    : normalizeGradeShifts(gradeShifts);
   users[decoded.email].profile = {
     ...prevProfile,
     schoolName: schoolName || "",
@@ -851,6 +867,7 @@ app.put("/api/profile", (req, res) => {
     studentCount: studentCount || "",
     teacherCount: teacherCount || "",
     classCount: classCount || "",
+    gradeShifts: normalizedShifts,
   };
   saveUsers(users);
   appendLog(makeLog("profile_update", decoded.email, "Okul bilgileri güncellendi.", req));
