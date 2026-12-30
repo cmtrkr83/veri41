@@ -5231,6 +5231,8 @@
               </td>
               <td class="cell-actions">
                 <button class="btn-icon" onclick="renderSurveyBuilder('${s.id}')" title="Düzenle"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn-icon" onclick="duplicateSurvey('${s.id}')" title="Anketi Çoğalt"><i class="fa-solid fa-copy"></i></button>
+                <button class="btn-icon" onclick="resetSurveyResponses('${s.id}')" title="Cevapları Sıfırla (${s.responseCount || 0} yanıt)"><i class="fa-solid fa-eraser"></i></button>
                 <button class="btn-icon btn-icon-danger" onclick="deleteSurvey('${s.id}')" title="Sil"><i class="fa-solid fa-trash-can"></i></button>
               </td>
             </tr>
@@ -5255,6 +5257,45 @@
               showToast("Anket silinemedi.", "error");
             }
             await loadSurveyTable();
+          } catch {
+            showToast("Bağlantı hatası.", "error");
+          }
+        },
+      });
+    }
+
+    async function duplicateSurvey(id) {
+      try {
+        const res = await apiFetch("/api/surveys/" + id + "/duplicate", { method: "POST" });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status !== 401) showToast(data.error || "Anket çoğaltılamadı.", "error");
+          return;
+        }
+        showToast("Anket çoğaltıldı. Kopyayı düzenleyebilirsiniz.", "success");
+        await renderSurveyBuilder(data.id);
+      } catch {
+        showToast("Bağlantı hatası.", "error");
+      }
+    }
+
+    async function resetSurveyResponses(id, context) {
+      showConfirmModal({
+        title: "Cevapları Sıfırla",
+        message: "Bu anketin tüm yanıtları kalıcı olarak silinecek ve kullanıcılar anketi baştan doldurabilecek. Anketin kendisi ve soruları silinmeyecek. Devam edilsin mi?",
+        confirmText: "Cevapları Sil",
+        onConfirm: async () => {
+          try {
+            const res = await apiFetch("/api/surveys/" + id + "/responses", { method: "DELETE" });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              showToast((data.deleted || 0) + " yanıt silindi.", "success");
+              if (context === "builder") await renderSurveyBuilder(id);
+              else if (context === "status") await renderSurveyStatus(id);
+              else await loadSurveyTable();
+            } else if (res.status !== 401) {
+              showToast(data.error || "Cevaplar silinemedi.", "error");
+            }
           } catch {
             showToast("Bağlantı hatası.", "error");
           }
@@ -5302,10 +5343,21 @@
             <h2>${isEdit ? "Formu Düzenle" : "Yeni Form"}</h2>
             <p>Soruları ekleyin ve hedef kitleyi belirleyin.</p>
           </div>
-          <button type="button" class="add-btn add-btn--sm add-btn--gray" onclick="renderAdminSurveys()">
-            <span class="add-btn__text">Geri</span>
-            <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></span>
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+            ${isEdit ? `
+              <button type="button" class="add-btn add-btn--red" onclick="resetSurveyResponses('${s.id}', 'builder')">
+                <span class="add-btn__text">Cevapları Sıfırla</span>
+                <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></span>
+              </button>
+              <button type="button" class="add-btn add-btn--teal" onclick="duplicateSurvey('${s.id}')">
+                <span class="add-btn__text">Anketi Çoğalt</span>
+                <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span>
+              </button>` : ""}
+            <button type="button" class="add-btn add-btn--sm add-btn--gray" onclick="renderAdminSurveys()">
+              <span class="add-btn__text">Geri</span>
+              <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></span>
+            </button>
+          </div>
         </div>
         <div class="announcement-item" style="margin-bottom:24px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
@@ -5607,7 +5659,7 @@
               <h2>${escHtml(survey.title)}</h2>
               <p>${status.submitted} / ${status.total} yanıtlandı — Bitiş: ${new Date(survey.expiresAt).toLocaleDateString("tr-TR")}</p>
             </div>
-            <div style="display:flex;gap:8px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
               <button type="button" class="add-btn add-btn--sm add-btn--gray" onclick="renderAdminSurveys()">
                 <span class="add-btn__text">Geri</span>
                 <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></span>
@@ -5619,6 +5671,10 @@
               <button type="button" class="add-btn add-btn--teal" onclick="exportSurveyCSV('${id}')">
                 <span class="add-btn__text">Sonuç Kontrol</span>
                 <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><line y2="12" y1="5" x2="12" x1="12"></line><polyline points="6 13 12 19 18 13"></polyline><line y2="21" y1="21" x2="4" x1="20"></line></svg></span>
+              </button>
+              <button type="button" class="add-btn add-btn--red" onclick="resetSurveyResponses('${id}', 'status')">
+                <span class="add-btn__text">Cevapları Sıfırla</span>
+                <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></span>
               </button>
             </div>
           </div>

@@ -1623,6 +1623,8 @@ const actionLabels = {
   survey_create: "Anket Oluşturma",
   survey_edit: "Anket Düzenleme",
   survey_delete: "Anket Silme",
+  survey_duplicate: "Anket Çoğaltma",
+  survey_responses_clear: "Anket Yanıtlarını Sıfırlama",
   survey_respond: "Anket Yanıtlama",
   survey_respond_edit: "Anket Yanıtı Düzenleme",
   file_upload: "Dosya Yükleme",
@@ -1936,6 +1938,54 @@ app.delete("/api/surveys/:id", (req, res) => {
   if (filtered.length !== respList.length) saveResponses(filtered);
   appendLog(makeLog("survey_delete", decoded.email, `"${deleted.title}" anketi silindi.`, req));
   res.json({ message: "Anket silindi." });
+});
+
+// Anket yanıtlarını sıfırla: anket ve sorular korunur, kullanıcılar baştan doldurabilir
+app.delete("/api/surveys/:id/responses", (req, res) => {
+  const decoded = requireAdmin(req, res);
+  if (!decoded) return;
+
+  const survey = loadSurveys().find((s) => s.id === req.params.id);
+  if (!survey) return res.status(404).json({ error: "Anket bulunamadı." });
+
+  const respList = loadResponses();
+  const filtered = respList.filter((r) => r.surveyId !== req.params.id);
+  const deleted = respList.length - filtered.length;
+  if (deleted > 0) saveResponses(filtered);
+  appendLog(makeLog("survey_responses_clear", decoded.email, `"${survey.title}" anketinin ${deleted} yanıtı silindi.`, req));
+  res.json({ deleted });
+});
+
+// Anketi çoğalt: sorular yeni id'lerle kopyalanır, yanıtlar kopyalanmaz
+app.post("/api/surveys/:id/duplicate", (req, res) => {
+  const decoded = requireAdmin(req, res);
+  if (!decoded) return;
+
+  const list = loadSurveys();
+  const idx = list.findIndex((s) => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: "Anket bulunamadı." });
+
+  const src = list[idx];
+  const now = Date.now();
+  const originalDuration = (src.expiresAt || 0) - (src.createdAt || 0);
+  const duration = originalDuration > 0 ? originalDuration : 7 * 24 * 60 * 60 * 1000;
+  const copy = {
+    ...JSON.parse(JSON.stringify(src)),
+    id: crypto.randomUUID(),
+    title: `${src.title || "Anket"} (Kopya)`,
+    createdBy: decoded.email,
+    createdAt: now,
+    expiresAt: now + duration,
+    questions: (src.questions || []).map((q, i) => ({
+      ...JSON.parse(JSON.stringify(q)),
+      id: crypto.randomUUID(),
+      order: i,
+    })),
+  };
+  list.push(copy);
+  saveSurveys(list);
+  appendLog(makeLog("survey_duplicate", decoded.email, `"${src.title}" anketi çoğaltıldı.`, req));
+  res.status(201).json(copy);
 });
 
 app.post("/api/surveys/:id/respond", (req, res) => {
