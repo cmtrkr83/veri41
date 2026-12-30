@@ -1476,6 +1476,7 @@ html[data-theme="dark"] .shift-popup-tag.normal { color: #86efac; }
   aspect-ratio: auto;
   max-height: none;
   height: 100%;
+  min-height: 36px;
 }
 /* İşlemler kartlarının alt boşluğu sütun yüksekliğine dahil olmasın:
    takvimin alt kenarı tam olarak kartların alt kenarına oturur. */
@@ -1578,6 +1579,7 @@ html[data-theme="dark"] .shift-popup-tag.normal { color: #86efac; }
 .cal-day {
   position: relative;
   aspect-ratio: 1;
+  min-height: 38px;
   max-height: 44px;
   display: flex;
   align-items: center;
@@ -1613,13 +1615,17 @@ html[data-theme="dark"] .shift-popup-tag.normal { color: #86efac; }
 .cal-day.has-event::after {
   content: "";
   position: absolute;
-  bottom: 5px;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: #b91c1c;
+}
+/* Etkinlikli günde rakam, alttaki noktayla çakışmasın diye hafif yukarı alınır */
+.cal-day.has-event {
+  padding-bottom: 7px;
 }
 .cal-day.is-selected.has-event::after {
   background: #fff;
