@@ -5816,8 +5816,9 @@
           return `
             <div class="announcement-item" style="display:flex;justify-content:space-between;align-items:center;gap:16px;">
               <div style="flex:1;">
-                <h4>${escHtml(s.title)}</h4>
+                <h4>${escHtml(s.title)}${s.joint ? ` <span style="display:inline-block;vertical-align:middle;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(139,0,0,0.08);color:var(--brand-ink);border:1px solid var(--border);">Ortak • Lise + Ortaokul</span>` : ""}</h4>
                 ${s.description ? `<p>${escHtml(s.description)}</p>` : ''}
+                ${s.joint ? '<div style="font-size:11px;color:var(--muted);margin-top:2px;">Bu anket her iki grup için ortaktır; tek yanıt yeterlidir.</div>' : ''}
                 <div class="ann-date" style="margin-top:4px;">Son: ${expires}</div>
               </div>
               <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">

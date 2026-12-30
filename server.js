@@ -580,7 +580,7 @@ function getDashboardData(role, users, email) {
 
     const allSurveyList = loadSurveys();
     const activeSurveys = allSurveyList.filter((s) => s.expiresAt > now);
-    const targetedSurveys = activeSurveys.filter((s) => isSurveyTargeted(s, email, role, getUserOwnership(users, email)));
+    const targetedSurveys = activeSurveys.filter((s) => isSurveyTargetedForUser(s, email, users[email], getUserOwnership(users, email)));
     const allResp = loadResponses();
     const userResp = allResp.filter((r) => r.userId === email);
     const unansweredSurveys = targetedSurveys.filter((s) => !userResp.some((r) => r.surveyId === s.id)).length;
@@ -1751,6 +1751,23 @@ function isSurveyTargeted(survey, userEmail, userRole, userOwnership) {
   return false;
 }
 
+// Kullanicinin ana rolu + capraz yetkileri (tekillesmis)
+function userEffectiveRoles(user) {
+  const out = [];
+  const add = (r) => {
+    if (["lise", "ortaokul", "diger"].includes(r) && !out.includes(r)) out.push(r);
+  };
+  add(user && user.role);
+  (user && Array.isArray(user.crossRoles) ? user.crossRoles : []).forEach(add);
+  return out;
+}
+
+// Capraz yetkili kurum, anket hedeflerinden herhangi biriyle eslesiyorsa anket ona aittir.
+// Boylece lise+ortaokul ortak anketi her iki rol gorunumunde gorunse de yanit tektir (surveyId + e-posta).
+function isSurveyTargetedForUser(survey, userEmail, user, userOwnership) {
+  return userEffectiveRoles(user).some((r) => isSurveyTargeted(survey, userEmail, r, userOwnership));
+}
+
 app.get("/api/surveys", (req, res) => {
   const decoded = authUser(req);
   if (!decoded) return res.status(401).json({ error: "Token gerekli." });
@@ -1771,10 +1788,15 @@ app.get("/api/surveys", (req, res) => {
       responseCount: loadResponses().filter((r) => r.surveyId === s.id).length,
     }));
   } else {
+    const respList = loadResponses();
+    const myRoles = userEffectiveRoles(user);
     list = all
-      .filter((s) => s.expiresAt > now && isSurveyTargeted(s, decoded.email, activeRole, getUserOwnership(users, decoded.email)))
+      .filter((s) => s.expiresAt > now && isSurveyTargetedForUser(s, decoded.email, user, getUserOwnership(users, decoded.email)))
       .map((s) => {
-        const myResp = loadResponses().find((r) => r.surveyId === s.id && r.userId === decoded.email);
+        const myResp = respList.find((r) => r.surveyId === s.id && r.userId === decoded.email);
+        const roles = Array.isArray(s.targetRoles) ? s.targetRoles : [];
+        const joint = s.targetType === "group" && roles.includes("lise") && roles.includes("ortaokul")
+          && myRoles.includes("lise") && myRoles.includes("ortaokul");
         return {
           id: s.id,
           title: s.title,
@@ -1784,6 +1806,7 @@ app.get("/api/surveys", (req, res) => {
           submitted: !!myResp,
           submittedAt: myResp ? myResp.submittedAt : null,
           canEdit: s.allowEdit && !!myResp,
+          joint,
         };
       });
   }
@@ -1854,7 +1877,7 @@ app.get("/api/surveys/:id", (req, res) => {
   const user = users[decoded.email];
   if (!user) return res.status(403).json({ error: "Kullanıcı bulunamadı." });
   const activeRole = resolveRole(user, req);
-  if (user.role !== "admin" && !isSurveyTargeted(survey, decoded.email, activeRole, getUserOwnership(users, decoded.email))) {
+  if (user.role !== "admin" && !isSurveyTargetedForUser(survey, decoded.email, user, getUserOwnership(users, decoded.email))) {
     return res.status(403).json({ error: "Bu ankete erişim yetkiniz yok." });
   }
 
@@ -2006,7 +2029,7 @@ app.post("/api/surveys/:id/respond", (req, res) => {
   const user = users[decoded.email];
   if (!user) return res.status(403).json({ error: "Kullanıcı bulunamadı." });
 
-  if (!isSurveyTargeted(survey, decoded.email, resolveRole(user, req), getUserOwnership(users, decoded.email))) {
+  if (!isSurveyTargetedForUser(survey, decoded.email, user, getUserOwnership(users, decoded.email))) {
     return res.status(403).json({ error: "Bu anket size ait değil." });
   }
   if (survey.expiresAt <= Date.now()) {
@@ -2183,7 +2206,7 @@ function getSurveyStatusUsers(survey) {
   return Object.entries(users)
     .filter(([, u]) => {
       if (survey.targetType === "all") return u.role !== "admin";
-      if (survey.targetType === "group") return u.role !== "admin" && isGroupTargeted(survey, u.role, (u.profile || {}).ownership || "");
+      if (survey.targetType === "group") return u.role !== "admin" && userEffectiveRoles(u).some((r) => isGroupTargeted(survey, r, (u.profile || {}).ownership || ""));
       if (survey.targetType === "users") return (survey.targetUsers || []).includes(u.email);
       return false;
     })
