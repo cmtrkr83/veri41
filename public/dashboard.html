@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="/style.css?v=8" />
+  <link rel="stylesheet" href="/style.css?v=9" />
   <style>
     /* Toast bildirimleri (ekleme, mevcut stilleri ezmez) */
     #toastWrap { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, 90vw); }
@@ -2941,25 +2941,23 @@
         const resmiCount = users.filter((u) => (u.profile || {}).ownership === "resmi").length;
         const ozelCount = users.filter((u) => (u.profile || {}).ownership === "ozel").length;
 
-        // Üst bölüm: solda 2x2 stat kartları, sağda dağılım halkası (üstte), altta filtre + liste
+        // Üst bölüm: solda tek özet kartı, sağda dağılım halkaları (üstte), altta filtre + liste
+        const schoolSummaryRows = [
+          { label: "Toplam Okul", value: total, color: "var(--brand-ink)", bg: "rgba(139,0,0,0.1)", icon: "fa-school", note: resmiCount + ozelCount > 0 ? `${resmiCount} resmi • ${ozelCount} özel` : "" },
+          { label: "Lise Grubu", value: lise.length, color: "#d97706", bg: "rgba(245,158,11,0.12)", icon: "fa-graduation-cap", note: "" },
+          { label: "Ortaokul Grubu", value: ortaokul.length, color: "#0d9488", bg: "rgba(13,148,136,0.12)", icon: "fa-school", note: "" },
+          { label: "Diğer", value: diger.length, color: "#ec4899", bg: "rgba(236,72,153,0.12)", icon: "fa-users", note: "" },
+        ];
         let statsHtml = `
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(139,0,0,0.1);color:var(--brand-ink);"><i class="fa-solid fa-school"></i></div>
-              <div class="stat-info"><div class="stat-value">${total}</div><div class="stat-label">Toplam Okul${resmiCount + ozelCount > 0 ? ` (${resmiCount} resmi • ${ozelCount} özel)` : ""}</div></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(245,158,11,0.12);color:#d97706;"><i class="fa-solid fa-school"></i></div>
-              <div class="stat-info"><div class="stat-value">${lise.length}</div><div class="stat-label">Lise Grubu</div></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(13,148,136,0.12);color:#0d9488;"><i class="fa-solid fa-school"></i></div>
-              <div class="stat-info"><div class="stat-value">${ortaokul.length}</div><div class="stat-label">Ortaokul Grubu</div></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(236,72,153,0.12);color:#ec4899;"><i class="fa-solid fa-users"></i></div>
-              <div class="stat-info"><div class="stat-value">${diger.length}</div><div class="stat-label">Diğer</div></div>
-            </div>
+          <div class="schools-summary">
+            <div class="section-title" style="margin-bottom:10px;"><i class="fa-solid fa-list-check"></i> Okul Özeti</div>
+            ${schoolSummaryRows.map((r) => `
+              <div class="schools-summary-row">
+                <span class="schools-summary-icon" style="background:${r.bg};color:${r.color};"><i class="fa-solid ${r.icon}"></i></span>
+                <span class="schools-summary-label">${r.label}${r.note ? `<small>${r.note}</small>` : ""}</span>
+                <span class="schools-summary-value">${r.value}</span>
+              </div>
+            `).join("")}
           </div>
         `;
 
