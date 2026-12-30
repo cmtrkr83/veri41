@@ -1710,6 +1710,12 @@ app.get("/api/logs/export", (req, res) => {
 const SURVEYS_FILE = path.join(DATA_DIR, "surveys.json");
 const RESPONSES_FILE = path.join(DATA_DIR, "responses.json");
 
+// Sistem testi için kullanılan "deneme" adlı okul istatistiklere ve okul sayısına dahil edilmez.
+function isTestSchoolUser(u) {
+  const name = ((u && u.profile && u.profile.schoolName) || "").toLocaleLowerCase("tr");
+  return name.includes("deneme");
+}
+
 function loadSurveys() {
   try {
     if (fs.existsSync(SURVEYS_FILE)) {
@@ -2661,8 +2667,8 @@ app.get("/api/reports", (req, res) => {
   const totalFileUploads = allFiles.length;
   const totalFileDownloads = allFiles.reduce((sum, f) => sum + (f.downloads || []).length, 0);
 
-  // School ownership breakdown (non-admin users; Okullar sayfasıyla aynı mantık)
-  const schoolUsers = userList.filter((u) => u.role !== "admin");
+  // School ownership breakdown (non-admin users; "deneme" test okulu ve adminler hariç; Okullar sayfasıyla aynı mantık)
+  const schoolUsers = userList.filter((u) => u.role !== "admin" && !isTestSchoolUser(u));
   const resmiSchools = schoolUsers.filter((u) => (u.profile || {}).ownership === "resmi").length;
   const ozelSchools = schoolUsers.filter((u) => (u.profile || {}).ownership === "ozel").length;
   const schools = {

@@ -2929,7 +2929,10 @@
           headers: { Authorization: "Bearer " + token },
         });
         if (!res.ok) throw new Error();
-        const allUsers = await res.json();
+        const allUsersRaw = await res.json();
+        // Adminler ve test amaçlı "deneme" okulu okul sayısına ve istatistiklere dahil edilmez
+        const isTestSchool = (u) => (((u.profile || {}).schoolName) || "").toLocaleLowerCase("tr").includes("deneme");
+        const allUsers = allUsersRaw.filter((u) => u.role !== "admin" && !isTestSchool(u));
         const ownFilter = window.schoolsOwnershipFilter || "";
         const users = !ownFilter ? allUsers
           : ownFilter === "bos" ? allUsers.filter((u) => !((u.profile || {}).ownership))

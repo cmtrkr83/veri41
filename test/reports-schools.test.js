@@ -37,6 +37,19 @@ test("ownership yazilan kullanicilar ture gore sayilir", async () => {
   assert.deepEqual(data.schools, { total: 3, resmi: 1, ozel: 1, belirsiz: 1 });
 });
 
+test("deneme okulu ve admin okul sayisina dahil edilmez", async () => {
+  const f = path.join(srv.dir, "users.json");
+  const users = JSON.parse(fs.readFileSync(f, "utf-8"));
+  users["deneme@test.local"] = { email: "deneme@test.local", role: "lise", profile: { schoolName: "DENEME Okulu", ownership: "resmi" }, created: 1, lastLogin: null };
+  users["admin2@test.local"] = { email: "admin2@test.local", role: "admin", profile: { schoolName: "Yönetici Okulu", ownership: "resmi" }, created: 1, lastLogin: null };
+  fs.writeFileSync(f, JSON.stringify(users, null, 2));
+
+  const { status, data } = await getReports(adminToken());
+  assert.equal(status, 200);
+  assert.equal(data.schools.total, 3);
+  assert.equal(data.schools.resmi, 1);
+});
+
 test("reports admin disi tokenda 403 doner", async () => {
   const { status } = await getReports(userToken());
   assert.equal(status, 403);
