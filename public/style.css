@@ -953,72 +953,9 @@ html[data-theme="dark"] .shift-option input[value="normal"]:checked + span { col
   }
 }
 
-/* Okullar üst bölümü: solda özet kartı, sağda 4'lü dağılım kartı */
-.schools-top {
-  display: grid;
-  grid-template-columns: minmax(240px, 0.72fr) 1.5fr;
-  gap: 16px;
-  align-items: stretch;
+/* Okullar: tam genişlik dağılım kartı */
+.schools-dist {
   margin-bottom: 16px;
-}
-.schools-summary {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-}
-.schools-summary-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.schools-summary-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  flex-shrink: 0;
-}
-.schools-summary-label {
-  flex: 1;
-  min-width: 0;
-  font-size: 12.5px;
-  color: var(--text-2);
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-.schools-summary-label small {
-  font-size: 10.5px;
-  color: var(--muted);
-}
-.schools-summary-value {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-  letter-spacing: -0.5px;
-}
-.schools-top .donut-panel {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-@media (max-width: 900px) {
-  .schools-top {
-    grid-template-columns: 1fr;
-  }
 }
 .donut-panel {
   background: var(--surface);
@@ -1094,17 +1031,36 @@ html[data-theme="dark"] .shift-option input[value="normal"]:checked + span { col
 .donut-seg:hover {
   stroke-width: 30;
 }
-/* Okullar: Dağılım kartında 2x2 halka ızgarası (grup, tür, ortaokul/lise şube) */
+/* Okullar: Dağılım kartında 4 halka tek satırda (grup, tür, ortaokul/lise şube) */
 .donut-quad {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 10px;
-  margin-top: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin-top: 14px;
+  align-items: start;
 }
 .donut-quad .donut-item {
-  padding: 8px 6px 6px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
+  padding: 0 8px;
+  background: transparent;
+  border: none;
+}
+.donut-quad .donut-item + .donut-item {
+  border-left: 1px solid var(--border);
+}
+@media (max-width: 900px) {
+  .donut-quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .donut-quad .donut-item:nth-child(3) {
+    border-left: none;
+  }
+}
+@media (max-width: 480px) {
+  .donut-quad {
+    grid-template-columns: 1fr;
+  }
+  .donut-quad .donut-item + .donut-item {
+    border-left: none;
+  }
 }
 .donut-quad .donut-sub {
   display: flex;
