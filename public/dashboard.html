@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="/style.css?v=7" />
+  <link rel="stylesheet" href="/style.css?v=8" />
   <style>
     /* Toast bildirimleri (ekleme, mevcut stilleri ezmez) */
     #toastWrap { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, 90vw); }
@@ -3006,27 +3006,20 @@
               .filter((s) => s.count > 0);
             const sum = segs.reduce((a, s) => a + s.count, 0);
             if (sum === 0) {
-              return `<div class="shift-donut-item shift-donut-item--empty">
-                <div class="shift-donut-chart shift-donut-empty-chart"><i class="fa-solid fa-chart-pie"></i></div>
-                <div class="shift-donut-info">
-                  <div class="shift-donut-title">${title} <span>${sub}</span></div>
-                  <div class="shift-donut-empty-text">Henüz şube bilgisi girilmemiş.</div>
-                </div>
+              return `<div class="donut-item donut-item--empty">
+                <div class="donut-sub">${title} <span>${sub}</span></div>
+                <div class="donut-empty-state"><i class="fa-solid fa-chart-pie"></i><span>Henüz şube bilgisi girilmemiş.</span></div>
               </div>`;
             }
             const d = buildDonut(segs);
-            return `<div class="shift-donut-item">
-              <div class="shift-donut-chart">
-                <svg width="104" height="104" viewBox="0 0 180 180" role="img" aria-label="${title}">
-                  ${d.rings}
-                  <text x="90" y="88" text-anchor="middle" class="donut-center-value">${sum}</text>
-                  <text x="90" y="106" text-anchor="middle" class="donut-center-label">Şube</text>
-                </svg>
-              </div>
-              <div class="shift-donut-info">
-                <div class="shift-donut-title">${title} <span>${sub}</span></div>
-                <div class="donut-legend">${d.legend}</div>
-              </div>
+            return `<div class="donut-item">
+              <div class="donut-sub">${title} <span>${sub}</span></div>
+              <svg width="108" height="108" viewBox="0 0 180 180" role="img" aria-label="${title}">
+                ${d.rings}
+                <text x="90" y="88" text-anchor="middle" class="donut-center-value">${sum}</text>
+                <text x="90" y="106" text-anchor="middle" class="donut-center-label">Şube</text>
+              </svg>
+              <div class="donut-legend">${d.legend}</div>
             </div>`;
           };
 
@@ -3035,10 +3028,10 @@
               ${statsHtml}
               <div class="donut-panel">
                 <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-chart-pie"></i> Dağılım</div>
-                <div class="donut-duo">
+                <div class="donut-duo donut-quad">
                   <div class="donut-item">
                     <div class="donut-sub">Grup Dağılımı</div>
-                    <svg width="120" height="120" viewBox="0 0 180 180" role="img" aria-label="Okul grup dağılımı">
+                    <svg width="108" height="108" viewBox="0 0 180 180" role="img" aria-label="Okul grup dağılımı">
                       ${roleDonut.rings}
                       <text x="90" y="88" text-anchor="middle" class="donut-center-value">${total}</text>
                       <text x="90" y="106" text-anchor="middle" class="donut-center-label">Okul</text>
@@ -3047,22 +3040,16 @@
                   </div>
                   <div class="donut-item">
                     <div class="donut-sub">Tür Dağılımı</div>
-                    <svg width="120" height="120" viewBox="0 0 180 180" role="img" aria-label="Okul tür dağılımı">
+                    <svg width="108" height="108" viewBox="0 0 180 180" role="img" aria-label="Okul tür dağılımı">
                       ${typeDonut.rings}
                       <text x="90" y="88" text-anchor="middle" class="donut-center-value">${total}</text>
                       <text x="90" y="106" text-anchor="middle" class="donut-center-label">Okul</text>
                     </svg>
                     <div class="donut-legend">${typeDonut.legend}</div>
                   </div>
+                  ${shiftDonutHtml("Ortaokul Şubeleri", "5–8", shiftCounts.ortaokul)}
+                  ${shiftDonutHtml("Lise Şubeleri", "9–12", shiftCounts.lise)}
                 </div>
-              </div>
-            </div>
-            <div class="donut-panel shift-panel">
-              <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-clock-rotate-left"></i> Şube Dağılımı</div>
-              <p class="shift-panel-desc">Okulların sınıf bazında işaretlediği eğitim türü: sabahçı, öğlenci veya normal eğitim.</p>
-              <div class="shift-donut-duo">
-                ${shiftDonutHtml("Ortaokul Şubeleri", "5–8. Sınıf", shiftCounts.ortaokul)}
-                ${shiftDonutHtml("Lise Şubeleri", "9–12. Sınıf", shiftCounts.lise)}
               </div>
             </div>
             <div class="schools-toolbar">

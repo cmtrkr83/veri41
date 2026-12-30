@@ -1050,78 +1050,74 @@ html[data-theme="dark"] .shift-option input[value="normal"]:checked + span { col
 .donut-seg:hover {
   stroke-width: 30;
 }
-/* Okullar: şube eğitim türü dağılım paneli */
-.shift-panel {
-  margin-bottom: 16px;
+/* Okullar: Dağılım kartında 2x2 halka ızgarası (grup, tür, ortaokul/lise şube) */
+.donut-quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+  margin-top: 10px;
 }
-.shift-panel-desc {
-  font-size: 12px;
-  color: var(--muted);
-  margin: 4px 0 0;
-}
-.shift-donut-duo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 14px;
-}
-.shift-donut-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 16px;
-  background: var(--panel);
+.donut-quad .donut-item {
+  padding: 8px 6px 6px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  min-width: 0;
+  background: var(--panel);
 }
-.shift-donut-chart {
-  flex-shrink: 0;
-  width: 104px;
-  height: 104px;
+.donut-quad .donut-sub {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.shift-donut-info {
-  flex: 1;
-  min-width: 0;
-}
-.shift-donut-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
-}
-.shift-donut-title span {
   font-size: 11px;
+  line-height: 1.25;
+}
+.donut-quad .donut-sub span {
+  font-size: 10px;
   font-weight: 500;
   color: var(--muted);
 }
-.shift-donut-item .donut-legend {
+.donut-quad .donut-item > svg {
+  display: block;
+  margin: 2px auto 0;
+  width: 100%;
+  max-width: 104px;
+  height: auto;
+}
+.donut-quad .donut-center-value {
+  font-size: 30px;
+}
+.donut-quad .donut-center-label {
+  font-size: 13px;
+}
+.donut-quad .donut-legend {
+  gap: 3px;
+  text-align: left;
+  margin-top: 4px;
+}
+.donut-quad .donut-legend-row {
+  font-size: 11px;
+  gap: 5px;
+  line-height: 1.25;
+}
+.donut-quad .donut-dot {
+  width: 9px;
+  height: 9px;
+}
+.donut-empty-state {
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
-}
-.shift-donut-item .donut-legend-row {
-  font-size: 12px;
-}
-.shift-donut-empty-chart {
-  border: 1px dashed var(--border);
-  border-radius: 50%;
   color: var(--muted);
-  font-size: 26px;
+  font-size: 11px;
+  text-align: center;
+  padding: 4px;
 }
-.shift-donut-empty-text {
-  font-size: 12px;
-  color: var(--muted);
-}
-@media (max-width: 700px) {
-  .shift-donut-duo {
-    grid-template-columns: 1fr;
-  }
+.donut-empty-state i {
+  font-size: 22px;
+  opacity: 0.6;
 }
 .donut-item svg:hover .donut-seg:not(:hover) {
   opacity: 0.35;
