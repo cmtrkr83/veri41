@@ -1050,6 +1050,79 @@ html[data-theme="dark"] .shift-option input[value="normal"]:checked + span { col
 .donut-seg:hover {
   stroke-width: 30;
 }
+/* Okullar: şube eğitim türü dağılım paneli */
+.shift-panel {
+  margin-bottom: 16px;
+}
+.shift-panel-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+.shift-donut-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.shift-donut-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.shift-donut-chart {
+  flex-shrink: 0;
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shift-donut-info {
+  flex: 1;
+  min-width: 0;
+}
+.shift-donut-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.shift-donut-title span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.shift-donut-item .donut-legend {
+  gap: 6px;
+}
+.shift-donut-item .donut-legend-row {
+  font-size: 12px;
+}
+.shift-donut-empty-chart {
+  border: 1px dashed var(--border);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 26px;
+}
+.shift-donut-empty-text {
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .shift-donut-duo {
+    grid-template-columns: 1fr;
+  }
+}
 .donut-item svg:hover .donut-seg:not(:hover) {
   opacity: 0.35;
 }
@@ -1252,6 +1325,68 @@ input[type="file"]::file-selector-button:hover {
   gap: 4px 20px;
   font-size: 13px;
   color: var(--text-2);
+}
+/* Satır detayındaki şube eğitim türü bilgisi */
+.school-shift-detail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.shift-popup-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.shift-popup-title i {
+  color: var(--brand-ink);
+}
+.shift-popup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.shift-popup-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.shift-popup-tag.sabahci {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  color: #b45309;
+}
+.shift-popup-tag.oglenci {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: #0ea5e9;
+  color: #0369a1;
+}
+.shift-popup-tag.normal {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #16a34a;
+  color: #15803d;
+}
+html[data-theme="dark"] .shift-popup-tag.sabahci { color: #fbbf24; }
+html[data-theme="dark"] .shift-popup-tag.oglenci { color: #7dd3fc; }
+html[data-theme="dark"] .shift-popup-tag.normal { color: #86efac; }
+.shift-popup-grades {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.shift-popup-empty {
+  font-size: 12px;
+  color: var(--muted);
 }
 /* Okul araç çubuğu: sonuç sayacı (arama + tür filtresi başlıkta, Kullanıcılar ile aynı) */
 .schools-toolbar {

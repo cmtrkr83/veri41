@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="/style.css?v=6" />
+  <link rel="stylesheet" href="/style.css?v=7" />
   <style>
     /* Toast bildirimleri (ekleme, mevcut stilleri ezmez) */
     #toastWrap { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, 90vw); }
@@ -2816,6 +2816,40 @@
       ortaokul: { label: "Ortaokul", color: "#0d9488", bg: "rgba(13,148,136,0.12)" },
       diger: { label: "Diğer", color: "#ec4899", bg: "rgba(236,72,153,0.12)" },
     };
+    const SHIFT_META = [
+      { key: "sabahci", label: "Sabahçı", color: "#f59e0b", icon: "fa-sun" },
+      { key: "oglenci", label: "Öğlenci", color: "#0ea5e9", icon: "fa-cloud-sun" },
+      { key: "normal", label: "Normal Eğitim", color: "#16a34a", icon: "fa-clock" },
+    ];
+    function gradeShiftPopupHtml(shifts) {
+      const s = shifts && typeof shifts === "object" ? shifts : {};
+      const rows = SHIFT_META.map((m) => {
+        const grades = Object.keys(s)
+          .filter((g) => s[g] === m.key)
+          .sort((a, b) => Number(a) - Number(b));
+        if (!grades.length) return "";
+        return `<div class="shift-popup-row"><span class="shift-popup-tag ${m.key}"><i class="fa-solid ${m.icon}"></i> ${m.label}</span><span class="shift-popup-grades">${grades.map((g) => g + ". Sınıf").join(", ")}</span></div>`;
+      }).join("");
+      return rows || '<div class="shift-popup-empty">Şube bilgisi henüz girilmemiş.</div>';
+    }
+    function schoolShiftCounts(users) {
+      const result = {
+        ortaokul: { sabahci: 0, oglenci: 0, normal: 0 },
+        lise: { sabahci: 0, oglenci: 0, normal: 0 },
+      };
+      const valid = new Set(["sabahci", "oglenci", "normal"]);
+      for (const u of users) {
+        const shifts = (u.profile || {}).gradeShifts;
+        if (!shifts || typeof shifts !== "object") continue;
+        for (const [grade, val] of Object.entries(shifts)) {
+          if (!valid.has(val)) continue;
+          const g = Number(grade);
+          if (g >= 5 && g <= 8) result.ortaokul[val]++;
+          else if (g >= 9 && g <= 12) result.lise[val]++;
+        }
+      }
+      return result;
+    }
     function schoolSearchKey(u) {
       const p = u.profile || {};
       const schoolCode = p.schoolCode || (u.email.match(/^(\d+)@/) ? u.email.match(/^(\d+)@/)[1] : "");
@@ -2828,11 +2862,9 @@
       const schoolCode = p.schoolCode || (u.email.match(/^(\d+)@/) ? u.email.match(/^(\d+)@/)[1] : null);
       const name = p.schoolName || (schoolCode ? schoolCode + "@meb.k12.tr" : u.email);
       const dItem = (label, val) => val ? `<div><span style="color:var(--muted);">${label}:</span> ${escHtml(val)}</div>` : "";
-      const shiftText = gradeShiftSummary(p.gradeShifts);
       const detailItems = dItem("Müdür", p.principalName) + dItem("Okul Tel", p.schoolPhone)
         + dItem("Müdür Tel", p.principalPhone) + dItem("Öğrenci", p.studentCount)
         + dItem("Öğretmen", p.teacherCount) + dItem("Şube", p.classCount)
-        + (shiftText ? `<div style="grid-column:1/-1;"><span style="color:var(--muted);">Eğitim:</span> ${escHtml(shiftText)}</div>` : "")
         + `<div><span style="color:var(--muted);">Kayıt:</span> ${u.created ? new Date(u.created).toLocaleDateString("tr-TR") : "-"}</div>`
         + `<div><span style="color:var(--muted);">Son Giriş:</span> ${u.lastLogin ? new Date(u.lastLogin).toLocaleDateString("tr-TR") : "-"}</div>`;
       return `
@@ -2851,6 +2883,10 @@
           <div class="school-detail-pop">
             <div class="section-title" style="font-size:13px;margin-bottom:8px;"><i class="fa-solid fa-circle-info"></i> ${escHtml(name)}</div>
             <div class="school-detail-grid">${detailItems}</div>
+            <div class="school-shift-detail">
+              <div class="shift-popup-title"><i class="fa-solid fa-clock-rotate-left"></i> Şube Bilgileri</div>
+              ${gradeShiftPopupHtml(p.gradeShifts)}
+            </div>
             ${!p.schoolName ? '<div style="font-size:12px;color:#d97706;margin-top:8px;"><i class="fa-solid fa-triangle-exclamation"></i> Okul bilgileri henüz girilmemiş</div>' : ""}
           </div>
         </div>
@@ -2937,15 +2973,16 @@
             </div>
           `;
         } else {
-          // Dağılım halkaları: rol payları + tür payları (SVG donut, ortada toplam)
+          // Dağılım halkaları: rol payları + tür payları + şube eğitim türü (SVG donut)
           const CIRC = 2 * Math.PI * 70;
           const buildDonut = (segs) => {
+            const segTotal = segs.reduce((a, s) => a + s.count, 0) || 1;
             let acc = 0;
             const rings = segs.map((s) => {
-              const len = Math.max((s.count / total) * CIRC - 4, 2);
-              const pct = Math.round((s.count / total) * 100);
+              const len = Math.max((s.count / segTotal) * CIRC - 4, 2);
+              const pct = Math.round((s.count / segTotal) * 100);
               const el = `<circle class="donut-seg" data-label="${s.label}" data-count="${s.count}" data-pct="${pct}" cx="90" cy="90" r="70" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${len.toFixed(1)} ${(CIRC - len).toFixed(1)}" stroke-dashoffset="${(-acc).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 90 90)"></circle>`;
-              acc += (s.count / total) * CIRC;
+              acc += (s.count / segTotal) * CIRC;
               return el;
             }).join("");
             const legend = segs.map((s) => `
@@ -2963,6 +3000,35 @@
             { label: "Özel", count: ozelCount, color: "#d97706" },
             { label: "Belirsiz", count: total - resmiCount - ozelCount, color: "#9ca3af" },
           ].filter((s) => s.count > 0));
+          const shiftCounts = schoolShiftCounts(users);
+          const shiftDonutHtml = (title, sub, counts) => {
+            const segs = SHIFT_META.map((m) => ({ label: m.label, count: counts[m.key] || 0, color: m.color }))
+              .filter((s) => s.count > 0);
+            const sum = segs.reduce((a, s) => a + s.count, 0);
+            if (sum === 0) {
+              return `<div class="shift-donut-item shift-donut-item--empty">
+                <div class="shift-donut-chart shift-donut-empty-chart"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="shift-donut-info">
+                  <div class="shift-donut-title">${title} <span>${sub}</span></div>
+                  <div class="shift-donut-empty-text">Henüz şube bilgisi girilmemiş.</div>
+                </div>
+              </div>`;
+            }
+            const d = buildDonut(segs);
+            return `<div class="shift-donut-item">
+              <div class="shift-donut-chart">
+                <svg width="104" height="104" viewBox="0 0 180 180" role="img" aria-label="${title}">
+                  ${d.rings}
+                  <text x="90" y="88" text-anchor="middle" class="donut-center-value">${sum}</text>
+                  <text x="90" y="106" text-anchor="middle" class="donut-center-label">Şube</text>
+                </svg>
+              </div>
+              <div class="shift-donut-info">
+                <div class="shift-donut-title">${title} <span>${sub}</span></div>
+                <div class="donut-legend">${d.legend}</div>
+              </div>
+            </div>`;
+          };
 
           html = `
             <div class="schools-top">
@@ -2989,6 +3055,14 @@
                     <div class="donut-legend">${typeDonut.legend}</div>
                   </div>
                 </div>
+              </div>
+            </div>
+            <div class="donut-panel shift-panel">
+              <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-clock-rotate-left"></i> Şube Dağılımı</div>
+              <p class="shift-panel-desc">Okulların sınıf bazında işaretlediği eğitim türü: sabahçı, öğlenci veya normal eğitim.</p>
+              <div class="shift-donut-duo">
+                ${shiftDonutHtml("Ortaokul Şubeleri", "5–8. Sınıf", shiftCounts.ortaokul)}
+                ${shiftDonutHtml("Lise Şubeleri", "9–12. Sınıf", shiftCounts.lise)}
               </div>
             </div>
             <div class="schools-toolbar">
@@ -3090,17 +3164,6 @@
       { value: "oglenci", label: "Öğlenci", icon: "fa-cloud-sun" },
       { value: "normal", label: "Normal Eğitim", icon: "fa-clock" },
     ];
-    const GRADE_SHIFT_LABELS = { sabahci: "Sabahçı", oglenci: "Öğlenci", normal: "Normal Eğitim" };
-
-    function gradeShiftSummary(shifts) {
-      if (!shifts || typeof shifts !== "object") return "";
-      return Object.keys(shifts)
-        .filter((g) => GRADE_SHIFT_LABELS[shifts[g]])
-        .sort((a, b) => Number(a) - Number(b))
-        .map((g) => g + ". Sınıf: " + GRADE_SHIFT_LABELS[shifts[g]])
-        .join(" • ");
-    }
-
     function gradeShiftOptionsHtml(grade, current) {
       return GRADE_SHIFT_OPTIONS.map((o) => `
         <label class="shift-option">
