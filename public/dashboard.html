@@ -320,7 +320,7 @@
       else if (page === "logs") await renderLogs();
       // Okullar her açılışta filtresiz başlar: önceki seçim takılı kalırsa liste boş görünebilir
       else if (page === "schools") { window.schoolsOwnershipFilter = ""; window.schoolsSearchText = ""; await renderSchools(); }
-      else if (page === "school-profile") { showSchoolProfileForm(); document.querySelector('.nav-item.active')?.classList.remove('active'); }
+      else if (page === "school-profile") renderSchoolProfile();
       else if (page === "surveys") { await renderSurveys(); }
       else if (page === "files") { await renderFiles(); }
       else if (page === "file-requests") { await renderFileRequests(); }
@@ -3079,75 +3079,66 @@
 
     // ---- School Profile Form ----
 
-    function showSchoolProfileForm() {
+    function renderSchoolProfile() {
       const p = currentUser.profile || {};
-      const modal = document.createElement("div");
-      modal.className = "modal-overlay";
-      modal.id = "schoolProfileModal";
-      modal.onclick = function(e) { if (e.target === this) closeSchoolProfileForm(); };
-      modal.innerHTML = `
-        <div class="modal" style="max-width:520px;">
-          <div class="modal-header">
-            <h3>Okul Bilgileri</h3>
-            <button class="modal-close" onclick="closeSchoolProfileForm()"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <div class="modal-body">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-              <div class="form-group" style="grid-column:1/-1;">
-                <label>E-posta</label>
-                <div class="input-wrapper">
-                  <i class="fa-solid fa-envelope icon"></i>
-                  <input type="text" class="form-control" value="${escHtml(currentUser.email)}" disabled style="opacity:0.6;" />
-                </div>
-              </div>
-              <div class="form-group" style="grid-column:1/-1;">
-                <label for="spSchoolName">Okul Adı</label>
-                <input type="text" id="spSchoolName" class="form-control" style="padding-left:16px;" placeholder="Örn: Atatürk Lisesi" value="${escHtml(p.schoolName || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spSchoolCode">Kurum Kodu</label>
-                <input type="text" id="spSchoolCode" class="form-control" style="padding-left:16px;opacity:0.6;" value="${escHtml(currentUser.email.split('@')[0])}" disabled title="E-posta adresinizden otomatik alınır" />
-              </div>
-              <div class="form-group">
-                <label for="spCity">İl</label>
-                <input type="text" id="spCity" class="form-control" style="padding-left:16px;" placeholder="Örn: Ankara" value="${escHtml(p.city || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spDistrict">İlçe</label>
-                <input type="text" id="spDistrict" class="form-control" style="padding-left:16px;" placeholder="Örn: Çankaya" value="${escHtml(p.district || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spSchoolPhone">Okul Telefonu</label>
-                <input type="text" id="spSchoolPhone" class="form-control" style="padding-left:16px;" placeholder="02121234567" value="${escHtml(p.schoolPhone || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spPrincipalName">Müdür Adı Soyadı</label>
-                <input type="text" id="spPrincipalName" class="form-control" style="padding-left:16px;" placeholder="Ahmet Yılmaz" value="${escHtml(p.principalName || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spPrincipalPhone">Müdür Telefonu</label>
-                <input type="text" id="spPrincipalPhone" class="form-control" style="padding-left:16px;" placeholder="05321234567" value="${escHtml(p.principalPhone || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spStudentCount">Öğrenci Sayısı</label>
-                <input type="number" id="spStudentCount" class="form-control" style="padding-left:16px;" placeholder="0" value="${escHtml(p.studentCount || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spTeacherCount">Öğretmen Sayısı</label>
-                <input type="number" id="spTeacherCount" class="form-control" style="padding-left:16px;" placeholder="0" value="${escHtml(p.teacherCount || '')}" />
-              </div>
-              <div class="form-group">
-                <label for="spClassCount">Şube Sayısı</label>
-                <input type="number" id="spClassCount" class="form-control" style="padding-left:16px;" placeholder="0" value="${escHtml(p.classCount || '')}" />
+      const area = document.getElementById("contentArea");
+      area.innerHTML = `
+        <div class="content-header">
+          <h2>Okul Bilgilerim</h2>
+          <p>Okulunuza ait bilgileri görüntüleyin ve güncelleyin.</p>
+        </div>
+        <div class="report-card" style="max-width:760px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+            <div class="form-group" style="grid-column:1/-1;">
+              <label>E-posta</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-envelope icon"></i>
+                <input type="text" class="form-control" value="${escHtml(currentUser.email)}" disabled style="opacity:0.6;" />
               </div>
             </div>
-            <div id="spMessage" class="message"></div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label for="spSchoolName">Okul Adı</label>
+              <input type="text" id="spSchoolName" class="form-control" style="padding-left:16px;" placeholder="Örn: Atatürk Lisesi" value="${escHtml(p.schoolName || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spSchoolCode">Kurum Kodu</label>
+              <input type="text" id="spSchoolCode" class="form-control" style="padding-left:16px;opacity:0.6;" value="${escHtml(currentUser.email.split('@')[0])}" disabled title="E-posta adresinizden otomatik alınır" />
+            </div>
+            <div class="form-group">
+              <label for="spCity">İl</label>
+              <input type="text" id="spCity" class="form-control" style="padding-left:16px;" placeholder="Örn: Ankara" value="${escHtml(p.city || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spDistrict">İlçe</label>
+              <input type="text" id="spDistrict" class="form-control" style="padding-left:16px;" placeholder="Örn: Çankaya" value="${escHtml(p.district || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spSchoolPhone">Okul Telefonu</label>
+              <input type="text" id="spSchoolPhone" class="form-control" style="padding-left:16px;" placeholder="02121234567" value="${escHtml(p.schoolPhone || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spPrincipalName">Müdür Adı Soyadı</label>
+              <input type="text" id="spPrincipalName" class="form-control" style="padding-left:16px;" placeholder="Ahmet Yılmaz" value="${escHtml(p.principalName || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spPrincipalPhone">Müdür Telefonu</label>
+              <input type="text" id="spPrincipalPhone" class="form-control" style="padding-left:16px;" placeholder="05321234567" value="${escHtml(p.principalPhone || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spStudentCount">Öğrenci Sayısı</label>
+              <input type="number" id="spStudentCount" class="form-control" style="padding-left:16px;" placeholder="0" value="${escHtml(p.studentCount || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spTeacherCount">Öğretmen Sayısı</label>
+              <input type="number" id="spTeacherCount" class="form-control" style="padding-left:16px;" placeholder="0" value="${escHtml(p.teacherCount || '')}" />
+            </div>
+            <div class="form-group">
+              <label for="spClassCount">Şube Sayısı</label>
+              <input type="number" id="spClassCount" class="form-control" style="padding-left:16px;" placeholder="0" value="${escHtml(p.classCount || '')}" />
+            </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="add-btn add-btn--sm add-btn--gray" onclick="closeSchoolProfileForm()">
-              <span class="add-btn__text">İptal</span>
-              <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
-            </button>
+          <div id="spMessage" class="message"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:16px;">
             <button type="button" class="add-btn" id="spSaveBtn" onclick="saveSchoolProfile()">
               <span class="add-btn__text">Kaydet</span>
               <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
@@ -3155,13 +3146,6 @@
           </div>
         </div>
       `;
-      document.body.appendChild(modal);
-      document.getElementById("spSchoolName").focus();
-    }
-
-    function closeSchoolProfileForm() {
-      const el = document.getElementById("schoolProfileModal");
-      if (el) el.remove();
     }
 
     async function saveSchoolProfile() {
@@ -3197,9 +3181,9 @@
         });
         if (res.ok) {
           currentUser.profile = data;
-          closeSchoolProfileForm();
           await refreshDashboardData();
-          renderDashboard();
+          msg.textContent = "Okul bilgileri kaydedildi.";
+          msg.className = "message success show";
         } else {
           const err = await res.json();
           msg.textContent = err.error || "Hata oluştu.";
