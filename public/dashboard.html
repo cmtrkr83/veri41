@@ -2832,6 +2832,17 @@
       }).join("");
       return rows || '<div class="shift-popup-empty">Şube bilgisi henüz girilmemiş.</div>';
     }
+    // Bir okulun sahip olduğu tüm roller (ana rol + çapraz yetkiler)
+    function schoolRoleSet(u) {
+      const set = new Set();
+      for (const r of [u.role, ...(u.crossRoles || [])]) {
+        if (r) set.add(r);
+      }
+      return set;
+    }
+    function schoolHasRole(u, role) {
+      return schoolRoleSet(u).has(role);
+    }
     function schoolShiftCounts(users) {
       const result = {
         ortaokul: { sabahci: 0, oglenci: 0, normal: 0 },
@@ -2878,6 +2889,10 @@
           </div>
           <div class="school-row-side">
             <span class="ann-tag ${u.role === "diger" ? "ortaokul" : u.role}" style="font-size:10px;margin-bottom:0;">${m.label}</span>
+            ${(u.crossRoles || []).filter((r) => ["lise", "ortaokul", "diger"].includes(r) && r !== u.role).map((r) => {
+              const cm = schoolRoleMeta[r] || schoolRoleMeta.diger;
+              return `<span class="ann-tag ${r === "diger" ? "ortaokul" : r}" style="font-size:10px;margin-bottom:0;opacity:0.85;" title="Çapraz yetki: ${cm.label}">+ ${cm.label}</span>`;
+            }).join("")}
             ${p.ownership ? `<span class="ann-tag" style="font-size:10px;margin-bottom:0;${p.ownership === "ozel" ? "background:#fef3c7;color:#92400e;border:1px solid #fcd34d;" : "background:#dcfce7;color:#166534;border:1px solid #86efac;"}">${p.ownership === "ozel" ? "Özel" : "Resmi"}</span>` : ""}
           </div>
           <div class="school-detail-pop">
@@ -2937,9 +2952,10 @@
         const users = !ownFilter ? allUsers
           : ownFilter === "bos" ? allUsers.filter((u) => !((u.profile || {}).ownership))
           : allUsers.filter((u) => ((u.profile || {}).ownership || "") === ownFilter);
-        const lise = users.filter((u) => u.role === "lise");
-        const ortaokul = users.filter((u) => u.role === "ortaokul");
-        const diger = users.filter((u) => u.role === "diger");
+        // Çapraz yetkili okullar hem ana gruplarında hem ek yetkili gruplarında sayılır
+        const lise = users.filter((u) => schoolHasRole(u, "lise"));
+        const ortaokul = users.filter((u) => schoolHasRole(u, "ortaokul"));
+        const diger = users.filter((u) => schoolHasRole(u, "diger"));
         const total = users.length;
         const resmiCount = users.filter((u) => (u.profile || {}).ownership === "resmi").length;
         const ozelCount = users.filter((u) => (u.profile || {}).ownership === "ozel").length;
@@ -3086,9 +3102,9 @@
       const start = (page - 1) * SCHOOLS_PAGE_SIZE;
       const slice = vis.slice(start, start + SCHOOLS_PAGE_SIZE);
       const parts = [
-        ["lise", "Lise Grubu", "fa-school", "#d97706", slice.filter((u) => u.role === "lise")],
-        ["ortaokul", "Ortaokul Grubu", "fa-school", "#0d9488", slice.filter((u) => u.role === "ortaokul")],
-        ["diger", "Diğer", "fa-users", "#ec4899", slice.filter((u) => u.role === "diger")],
+        ["lise", "Lise Grubu", "fa-school", "#d97706", slice.filter((u) => schoolHasRole(u, "lise"))],
+        ["ortaokul", "Ortaokul Grubu", "fa-school", "#0d9488", slice.filter((u) => schoolHasRole(u, "ortaokul"))],
+        ["diger", "Diğer", "fa-users", "#ec4899", slice.filter((u) => schoolHasRole(u, "diger"))],
       ];
       listEl.innerHTML = vis.length === 0
         ? '<div style="text-align:center;padding:40px;color:var(--muted);">Aramaya uyan okul bulunamadı.</div>'
