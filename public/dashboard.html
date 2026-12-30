@@ -3211,7 +3211,7 @@
             </div>
             <div class="form-group">
               <label for="spSchoolName">Okul Adı</label>
-              <input type="text" id="spSchoolName" class="form-control" style="padding-left:16px;opacity:0.6;" value="${escHtml(p.schoolName || 'Okul Adı Yok')}" disabled title="Okul adı sistemde kayıtlıdır, değiştirilemez" />
+              <input type="text" id="spSchoolName" class="form-control" style="padding-left:16px;" placeholder="Örn: Atatürk Lisesi" value="${escHtml(p.schoolName || '')}" />
             </div>
             <div class="form-group">
               <label for="spSchoolCode">Kurum Kodu</label>
@@ -3272,6 +3272,7 @@
         if (el.value) gradeShifts[el.name.replace("spGradeShift", "")] = el.value;
       });
       const data = {
+        schoolName: document.getElementById("spSchoolName").value.trim(),
         schoolCode: currentUser.email.split("@")[0],
         city: document.getElementById("spCity").value.trim(),
         district: document.getElementById("spDistrict").value.trim(),
@@ -3285,6 +3286,12 @@
       };
       const msg = document.getElementById("spMessage");
       const btn = document.getElementById("spSaveBtn");
+
+      if (!data.schoolName) {
+        msg.textContent = "Okul adı gerekli.";
+        msg.className = "message error show";
+        return;
+      }
 
       btn.disabled = true;
       setAddBtnLabel(btn, "Kaydediliyor...");

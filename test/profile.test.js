@@ -51,17 +51,12 @@ test("bos gradeShifts sube bilgilerini temizler", async () => {
   assert.deepEqual(profile.gradeShifts, {});
 });
 
-test("schoolName kullanici tarafindan degistirilemez", async () => {
-  const usersPath = path.join(srv.dir, "users.json");
-  const users = JSON.parse(fs.readFileSync(usersPath, "utf8"));
-  users["kullanici@test.local"].profile.schoolName = "Kayıtlı Okul";
-  fs.writeFileSync(usersPath, JSON.stringify(users, null, 2));
-
+test("schoolName kullanici tarafindan degistirilebilir", async () => {
   const r = await putProfile({ schoolName: "Değiştirilmiş Okul", schoolCode: "123" });
   assert.equal(r.status, 200);
   const profile = await r.json();
-  assert.equal(profile.schoolName, "Kayıtlı Okul");
+  assert.equal(profile.schoolName, "Değiştirilmiş Okul");
 
-  const after = JSON.parse(fs.readFileSync(usersPath, "utf8"));
-  assert.equal(after["kullanici@test.local"].profile.schoolName, "Kayıtlı Okul");
+  const after = JSON.parse(fs.readFileSync(path.join(srv.dir, "users.json"), "utf8"));
+  assert.equal(after["kullanici@test.local"].profile.schoolName, "Değiştirilmiş Okul");
 });
