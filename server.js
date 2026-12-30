@@ -849,7 +849,7 @@ app.put("/api/profile", (req, res) => {
     return res.status(403).json({ error: "Kullanıcı bulunamadı." });
   }
 
-  const { schoolName, schoolCode, city, district, principalName, principalPhone, schoolPhone, studentCount, teacherCount, classCount, gradeShifts } = req.body;
+  const { schoolCode, city, district, principalName, principalPhone, schoolPhone, studentCount, teacherCount, classCount, gradeShifts } = req.body;
   const autoCode = decoded.email.split("@")[0];
   const prevProfile = users[decoded.email].profile || {};
   const normalizedShifts = gradeShifts === undefined
@@ -857,7 +857,8 @@ app.put("/api/profile", (req, res) => {
     : normalizeGradeShifts(gradeShifts);
   users[decoded.email].profile = {
     ...prevProfile,
-    schoolName: schoolName || "",
+    // Okul adı sistemde kayıtlıdır (Excel içe aktarma/admin); kullanıcı kendi profilinden değiştiremez.
+    schoolName: prevProfile.schoolName || "",
     schoolCode: schoolCode || autoCode,
     city: city || "",
     district: district || "",
