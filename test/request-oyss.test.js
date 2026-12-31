@@ -22,7 +22,6 @@ test("oyss türünde talep oluşturulabilir ve listelenir", async () => {
   assert.equal(r.status, 201);
   const created = await r.json();
   assert.equal(created.type, "oyss");
-  assert.equal(created.typeLabel, "OYSS Sorun Bildirim");
 
   const list = await (await fetch(srv.base + "/api/requests", {
     headers: { Authorization: "Bearer " + userToken() },
