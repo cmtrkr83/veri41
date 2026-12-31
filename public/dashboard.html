@@ -1079,6 +1079,55 @@
       _confirmCb = null;
     }
 
+    // Talep türü "OYSS Sorun Bildirim" seçilince bilgilendirme penceresi (sadece Kapat düğmesi)
+    function onRequestTypeChange(val) {
+      if (val === "oyss") showOyssNoticeModal();
+    }
+    function showOyssNoticeModal() {
+      try {
+        let ov = document.getElementById("oyssNoticeModal");
+        if (!ov) {
+          ov = document.createElement("div");
+          ov.id = "oyssNoticeModal";
+          ov.className = "modal-overlay";
+          ov.style.display = "none";
+          ov.setAttribute("role", "dialog");
+          ov.setAttribute("aria-modal", "true");
+          ov.setAttribute("aria-labelledby", "oyssNoticeTitle");
+          ov.innerHTML = `
+            <div class="modal" style="max-width:520px;">
+              <div class="modal-header">
+                <h3 id="oyssNoticeTitle"><i class="fa-solid fa-circle-info" style="color:var(--brand-ink);margin-right:6px;"></i> OYSS Sorun Bildirim</h3>
+              </div>
+              <div class="modal-body">
+                <p style="margin:0 0 10px;">OYSS sisteminde karşılaştığınız sorunların daha hızlı çözülebilmesi için başvuruların açıklama kısmında, kimin adına başvuru yapılıyorsa aşağıdaki bilgilerin alt alta madde madde yazılması gerekmektedir:</p>
+                <ul style="margin:0 0 12px;padding-left:22px;font-size:14px;color:var(--text-2);line-height:1.7;">
+                  <li>Adı Soyadı</li>
+                  <li>Görevi</li>
+                  <li>TC Kimlik No</li>
+                  <li>Sınıf düzeyi ve Ders Adı</li>
+                  <li>Sorunun kısa açıklaması</li>
+                  <li>Ekran görüntüsü alınması gerekmektedir.</li>
+                </ul>
+                <p style="margin:0;font-weight:600;color:var(--text);">İlgililere önemle duyurulur.</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="add-btn add-btn--sm add-btn--gray" onclick="closeOyssNoticeModal()">
+                  <span class="add-btn__text">Kapat</span>
+                  <span class="add-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" height="24" fill="none" class="svg" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
+                </button>
+              </div>
+            </div>`;
+          ov.addEventListener("click", (e) => { if (e.target === ov) closeOyssNoticeModal(); });
+          document.body.appendChild(ov);
+        }
+        ov.style.display = "flex";
+      } catch (_) {}
+    }
+    function closeOyssNoticeModal() {
+      try { document.getElementById("oyssNoticeModal").style.display = "none"; } catch (_) {}
+    }
+
     // Bitis tarihi yardimcilari (datetime-local <-> timestamp, yerel saat)
     function toDateTimeLocalValue(ts) {
       const d = new Date(Number(ts));
@@ -4075,8 +4124,8 @@
           container.innerHTML = '<div style="text-align:center;padding:60px 0;color:#ccc;"><i class="fa-solid fa-paper-plane" style="font-size:48px;margin-bottom:16px;display:block;"></i><div style="font-size:14px;">Henüz talep gönderilmemiş.</div></div>';
           return;
         }
-        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b" };
-        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced" };
+        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b", oyss: "#7c3aed" };
+        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced", oyss: "fa-display" };
         container.innerHTML = '<div class="announcements-list">' + list.map((r) => {
           const date = new Date(r.submittedAt).toLocaleDateString("tr-TR");
           const color = typeColors[r.type] || "#6366f1";
@@ -4117,8 +4166,8 @@
         if (!res.ok) throw new Error();
         const r = await res.json();
 
-        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b" };
-        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced" };
+        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b", oyss: "#7c3aed" };
+        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced", oyss: "fa-display" };
         const color = typeColors[r.type] || "#6366f1";
         const icon = typeIcons[r.type] || "fa-paper-plane";
         const date = new Date(r.submittedAt).toLocaleDateString("tr-TR") + " " + new Date(r.submittedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
@@ -4188,11 +4237,12 @@
           <form id="createRequestForm" style="display:flex;flex-direction:column;gap:16px;" onsubmit="return false;">
             <div>
               <label style="display:block;font-weight:600;font-size:13px;color:var(--text);margin-bottom:6px;">Talep Türü</label>
-              <select id="reqType" style="width:100%;padding:10px 14px;font-size:14px;border:1px solid var(--border);border-radius:8px;outline:none;background:var(--surface);color:var(--text);">
+              <select id="reqType" onchange="onRequestTypeChange(this.value)" style="width:100%;padding:10px 14px;font-size:14px;border:1px solid var(--border);border-radius:8px;outline:none;background:var(--surface);color:var(--text);">
                 <option value="talep">Talep</option>
                 <option value="oneri">Öneri</option>
                 <option value="sikayet">Şikayet</option>
                 <option value="itiraz">İtiraz</option>
+                <option value="oyss">OYSS Sorun Bildirim</option>
               </select>
             </div>
             <div>
@@ -4393,8 +4443,8 @@
           container.innerHTML = '<div style="text-align:center;padding:60px 0;color:#ccc;"><i class="fa-solid fa-inbox" style="font-size:48px;margin-bottom:16px;display:block;"></i><div style="font-size:14px;">Henüz talep bulunmuyor.</div></div>';
           return;
         }
-        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b" };
-        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced" };
+        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b", oyss: "#7c3aed" };
+        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced", oyss: "fa-display" };
         container.innerHTML = '<div class="announcements-list">' + list.map((r) => {
           const date = new Date(r.submittedAt).toLocaleDateString("tr-TR");
           const color = typeColors[r.type] || "#6366f1";
@@ -4436,8 +4486,8 @@
         if (!res.ok) throw new Error();
         const r = await res.json();
 
-        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b" };
-        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced" };
+        const typeColors = { talep: "#6366f1", oneri: "#22c55e", sikayet: "#ef4444", itiraz: "#f59e0b", oyss: "#7c3aed" };
+        const typeIcons = { talep: "fa-hand", oneri: "fa-lightbulb", sikayet: "fa-circle-exclamation", itiraz: "fa-scale-balanced", oyss: "fa-display" };
         const color = typeColors[r.type] || "#6366f1";
         const icon = typeIcons[r.type] || "fa-paper-plane";
         const date = new Date(r.submittedAt).toLocaleDateString("tr-TR") + " " + new Date(r.submittedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });

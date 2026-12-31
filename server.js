@@ -2774,8 +2774,8 @@ function saveRequests(list) {
   atomicSaveJson(REQUESTS_FILE, JSON.stringify({ requests: list }, null, 2));
 }
 
-const requestTypes = ["talep", "oneri", "sikayet", "itiraz"];
-const requestTypeLabels = { talep: "Talep", oneri: "Öneri", sikayet: "Şikayet", itiraz: "İtiraz" };
+const requestTypes = ["talep", "oneri", "sikayet", "itiraz", "oyss"];
+const requestTypeLabels = { talep: "Talep", oneri: "Öneri", sikayet: "Şikayet", itiraz: "İtiraz", oyss: "OYSS Sorun Bildirim" };
 
 app.get("/api/requests", (req, res) => {
   const decoded = authUser(req);
@@ -2857,7 +2857,7 @@ app.post("/api/requests", (req, res) => {
     const { type, title, description, officialDocNo } = req.body;
     if (!type || !requestTypes.includes(type)) {
       if (req.file) fs.unlinkSync(req.file.path);
-      return res.status(400).json({ error: "Geçerli bir talep türü seçin: talep, öneri, şikayet, itiraz." });
+      return res.status(400).json({ error: "Geçerli bir talep türü seçin: talep, öneri, şikayet, itiraz, oyss." });
     }
     if (!title || !title.trim()) {
       if (req.file) fs.unlinkSync(req.file.path);
